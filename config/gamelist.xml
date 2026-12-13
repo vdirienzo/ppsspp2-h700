@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<gameList>
+  <game>
+    <path>./PPSSPP 2.0 (prueba).sh</path>
+    <name>PPSSPP 2.0 (prueba)</name>
+    <desc>PPSSPP 2.0 como core libretro, en carpeta aislada.</desc>
+    <image>./images/PPSSPP 2.0 (prueba)-image.png</image>
+    <thumbnail>./images/PPSSPP 2.0 (prueba)-thumb.png</thumbnail>
+    <marquee>./images/PPSSPP 2.0 (prueba)-marquee.png</marquee>
+  </game>
+</gameList>

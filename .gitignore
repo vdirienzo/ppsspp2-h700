@@ -1,0 +1,16 @@
+# Build/install artifacts
+.src/
+.toolchain/
+.sysroot/
+.bin/
+.tmp/
+dist/
+assets/
+
+# Local secrets
+.env
+*.log
+
+# Python
+__pycache__/
+*.pyc
