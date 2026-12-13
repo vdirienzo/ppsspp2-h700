@@ -1,6 +1,6 @@
 # PPSSPP 2.0 (libretro) for Anbernic H700 / KNULLI
 
-![PPSSPP 2.0 icon](screenshots/tools-icon.png)
+![PPSSPP 2.0 icon](screenshots/ppsspp-2.0-icon.png)
 
 A reproducible package to run **PPSSPP v2.0** as a **libretro core** inside RetroArch
 on Anbernic consoles with the **H700** SoC and **KNULLI / Batocera 42** (for example the
@@ -9,6 +9,9 @@ added, and the system's existing PPSSPP 1.x **is not modified**.
 
 Tested on an **RG40XX-H** with KNULLI (Batocera 42, kernel 4.9.170, glibc 2.40,
 RetroArch 1.22.2).
+
+The screenshots below are captured on the RG40XX-H and upscaled 2× with a slight
+brightness boost so the text and covers are readable.
 
 | | |
 |---|---|
@@ -242,7 +245,7 @@ if anything changes.
 3. Pick a game; the cover is shown in Ozone's right panel.
 4. **A** to play; **hotkey + Start** to exit.
 
-![Covers in Ozone](screenshots/covers.png)
+![Covers in Ozone](screenshots/covers-2.0.png)
 
 ---
 
@@ -257,9 +260,9 @@ at full speed and performance changes completely:
 | Daxter, title screen | 15.07 FPS | **59.70 FPS** |
 | Burnout Legends, title | — | **59.75 FPS** |
 
-![Daxter at 59.70 FPS](screenshots/fps-daxter.png)
+![Daxter at 59.70 FPS](screenshots/fps-daxter-2.0.png)
 
-![Burnout Legends at 59.75 FPS](screenshots/fps-burnout.png)
+![Burnout Legends at 59.75 FPS](screenshots/fps-burnout-2.0.png)
 
 - The Tools launcher applies the boost (`696 MHz`) and restores it on exit
   (`trap` + `wait`). If the process is killed with SIGKILL, revert with
@@ -385,10 +388,10 @@ This project does not configure that. If you did it manually, remove `StartupSys
 ├── docs/
 │   └── TECHNICAL.md        # original build notes
 └── screenshots/
-    ├── tools-icon.png
-    ├── covers.png
-    ├── fps-daxter.png
-    └── fps-burnout.png
+    ├── ppsspp-2.0-icon.png
+    ├── covers-2.0.png
+    ├── fps-daxter-2.0.png
+    └── fps-burnout-2.0.png
 ```
 
 ---
