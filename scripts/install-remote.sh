@@ -7,7 +7,8 @@ set -euo pipefail
 BASE=/userdata/system/tools/ppsspp2
 TOOLS=/userdata/roms/tools
 STAGE=/tmp/ppsspp2-install
-NAME="PPSSPP 2.0 (prueba)"
+NAME="PPSSPP 2.0"
+OLD_NAME="PPSSPP 2.0 (prueba)"
 CORE="$BASE/cores/ppsspp_libretro.so"
 CONF="$BASE/retroarch.cfg"
 RA_CUSTOM=/userdata/system/configs/retroarch/retroarchcustom.cfg
@@ -97,6 +98,9 @@ log "Installing Tools icon"
 NAME="$NAME" TOOLS="$TOOLS" bash "$STAGE/make-icon.sh" || true
 
 log "Installing Tools entry"
+# Remove the legacy entry/icon names from earlier builds.
+rm -f "$TOOLS/$OLD_NAME.sh"
+rm -f "$TOOLS/images/$OLD_NAME"-*.png
 cp -f "$STAGE/tools-entry.sh" "$TOOLS/$NAME.sh"
 chmod 755 "$TOOLS/$NAME.sh"
 
@@ -104,21 +108,21 @@ log "Updating EmulationStation gamelist"
 if [ ! -f "$TOOLS/gamelist.xml" ]; then
   cp -f "$STAGE/gamelist.xml" "$TOOLS/gamelist.xml"
 else
-  python3 - "$TOOLS/gamelist.xml" "$NAME" <<'PY'
+  python3 - "$TOOLS/gamelist.xml" "$NAME" "$OLD_NAME" <<'PY'
 import sys
 import xml.etree.ElementTree as ET
 
-path, name = sys.argv[1:3]
+path, name, old_name = sys.argv[1:4]
 tree = ET.parse(path)
 root = tree.getroot()
 for game in list(root.findall("game")):
-    if (game.findtext("path") or "") == f"./{name}.sh":
+    if (game.findtext("path") or "") in (f"./{name}.sh", f"./{old_name}.sh"):
         root.remove(game)
 
 game = ET.SubElement(root, "game")
 ET.SubElement(game, "path").text = f"./{name}.sh"
 ET.SubElement(game, "name").text = name
-ET.SubElement(game, "desc").text = "PPSSPP 2.0 como core libretro, en carpeta aislada."
+ET.SubElement(game, "desc").text = "PPSSPP 2.0 as a libretro core, in an isolated folder."
 ET.SubElement(game, "image").text = f"./images/{name}-image.png"
 ET.SubElement(game, "thumbnail").text = f"./images/{name}-thumb.png"
 ET.SubElement(game, "marquee").text = f"./images/{name}-marquee.png"

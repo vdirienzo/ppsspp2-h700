@@ -3,7 +3,7 @@
 set -euo pipefail
 
 TOOLS="${TOOLS:-/userdata/roms/tools}"
-NAME="${NAME:-PPSSPP 2.0 (prueba)}"
+NAME="${NAME:-PPSSPP 2.0}"
 OUT="$TOOLS/images"
 SRC="/userdata/roms/emulators/images/ppsspp-logo.png"
 [ -f "$SRC" ] || SRC="/usr/share/ppsspp/PPSSPP/logo.png"

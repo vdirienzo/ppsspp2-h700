@@ -30,8 +30,8 @@ emulación 2.0 (JIT IR ARM64, fixes de render, firmware/XMB, etc.).
 | Assets | `/userdata/system/tools/ppsspp2/system/PPSSPP/` · 182 ficheros de v2.0 |
 | Config | `/userdata/system/tools/ppsspp2/retroarch.cfg` · copia con rutas aisladas |
 | Playlist | `/userdata/system/tools/ppsspp2/playlists/psp.lpl` · 100 juegos (incluye `minis/`) |
-| Entrada Tools | `/userdata/roms/tools/PPSSPP 2.0 (prueba).sh` |
-| Icono Tools | `/userdata/roms/tools/images/PPSSPP 2.0 (prueba)-image.png` (320×200) + `gamelist.xml` |
+| Entrada Tools | `/userdata/roms/tools/PPSSPP 2.0.sh` |
+| Icono Tools | `/userdata/roms/tools/images/PPSSPP 2.0-image.png` (320×200) + `gamelist.xml` |
 | Saves/estados | `/userdata/system/tools/ppsspp2/{saves,states}/` (aislados) |
 
 La entrada de Tools:
@@ -131,8 +131,8 @@ la portada del juego seleccionado.
 
 La entrada tiene icono propio en EmulationStation:
 
-- `/userdata/roms/tools/gamelist.xml` asocia `./PPSSPP 2.0 (prueba).sh` con
-  `./images/PPSSPP 2.0 (prueba)-image.png`, `-thumb.png` y `-marquee.png`.
+- `/userdata/roms/tools/gamelist.xml` asocia `./PPSSPP 2.0.sh` con
+  `./images/PPSSPP 2.0-image.png`, `-thumb.png` y `-marquee.png`.
 - El icono `-image` es un PNG **320×200** con el logo oficial (estrella + PPSSPP) sobre
   fondo azul, generado con `ffmpeg` a partir de
   `/userdata/roms/emulators/images/ppsspp-logo.png`.
@@ -206,7 +206,7 @@ Evidencia en `screenshots/` y en
 
 ## Uso
 
-1. Menú principal → **Tools** → **PPSSPP 2.0 (prueba)**.
+1. Menú principal → **Tools** → **PPSSPP 2.0**.
 2. Se abre RetroArch (Ozone) en **Playlists**. Bajar **3 veces** hasta `psp` y pulsar **A**.
 3. En la lista, el panel derecho muestra la portada del juego seleccionado. **A** para jugar.
 4. Salir con el hotkey de RetroArch + Start (el mapeo de KNULLI usa
@@ -241,8 +241,8 @@ la entrada, el icono y la entrada del `gamelist.xml`. También se puede hacer a 
 
 ```bash
 rm -rf /userdata/system/tools/ppsspp2
-rm -f "/userdata/roms/tools/PPSSPP 2.0 (prueba).sh"
-rm -f "/userdata/roms/tools/images/PPSSPP 2.0 (prueba)"-*.png
+rm -f "/userdata/roms/tools/PPSSPP 2.0.sh"
+rm -f "/userdata/roms/tools/images/PPSSPP 2.0"-*.png
 ```
 
 No afecta a `/usr/bin/PPSSPP`, `/usr/share/ppsspp` ni a la config del emulador viejo.

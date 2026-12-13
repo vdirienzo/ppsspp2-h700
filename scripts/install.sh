@@ -70,4 +70,4 @@ tar -C "$STAGE" -cf - . | "${SSH[@]}" "$DEVICE" 'tar -C /tmp/ppsspp2-install -xf
 log "Running installer on the console"
 "${SSH[@]}" "$DEVICE" 'bash /tmp/ppsspp2-install/install-remote.sh'
 
-log "Done. Open Tools -> PPSSPP 2.0 (prueba) on the console."
+log "Done. Open Tools -> PPSSPP 2.0 on the console."

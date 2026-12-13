@@ -1,138 +1,140 @@
-# PPSSPP 2.0 (libretro) para Anbernic H700 / KNULLI
+# PPSSPP 2.0 (libretro) for Anbernic H700 / KNULLI
 
-![PPSSPP 2.0 en Tools](screenshots/tools-icon.png)
+![PPSSPP 2.0 icon](screenshots/tools-icon.png)
 
-Paquete reproducible para ejecutar **PPSSPP v2.0** como **core libretro** dentro de
-RetroArch en consolas Anbernic con SoC **H700** y **KNULLI / Batocera 42** (por ejemplo
-la RG40XX-H). Instala todo en una carpeta aislada, añade una entrada con icono en
-**Tools** y **no toca** el PPSSPP 1.x que trae el sistema.
+A reproducible package to run **PPSSPP v2.0** as a **libretro core** inside RetroArch
+on Anbernic consoles with the **H700** SoC and **KNULLI / Batocera 42** (for example the
+RG40XX-H). Everything is installed in an isolated folder, a Tools entry with an icon is
+added, and the system's existing PPSSPP 1.x **is not modified**.
 
-Probado en una **RG40XX-H** con KNULLI (Batocera 42, kernel 4.9.170, glibc 2.40,
+Tested on an **RG40XX-H** with KNULLI (Batocera 42, kernel 4.9.170, glibc 2.40,
 RetroArch 1.22.2).
 
 | | |
 |---|---|
 | Core | PPSSPP **v2.0** libretro (`ppsspp_libretro.so`, aarch64) |
-| Rendimiento | Daxter **59.70 FPS**, Burnout Legends **59.75 FPS** |
-| Portadas | **100/100** juegos con imagen en Ozone |
-| Aislamiento | `/userdata/system/tools/ppsspp2/`; saves/estados propios |
-| Entrada | **Tools → PPSSPP 2.0 (prueba)** con icono |
-| PPSSPP viejo | **intacto** (md5 comprobado antes/después) |
+| Performance | Daxter **59.70 FPS**, Burnout Legends **59.75 FPS** |
+| Covers | **100/100** games with artwork in Ozone |
+| Isolation | `/userdata/system/tools/ppsspp2/`; dedicated saves/states |
+| Entry | **Tools → PPSSPP 2.0**, with icon |
+| Old PPSSPP | **untouched** (md5 checked before/after) |
 
 ---
 
-## Por qué un core libretro y no el standalone
+## Why a libretro core instead of the standalone build
 
-PPSSPP 2.0 cambió el frontend Linux de **SDL2 a SDL3**. La SDL2 de KNULLI lleva un
-driver **Mali fbdev** parcheado (la consola no tiene `/dev/dri`), pero SDL3 no tiene
-driver fbdev. Por eso el standalone 2.0 compila pero no puede abrir ventana en esta
-consola. El **core libretro** no usa SDL: recibe el contexto GL de RetroArch y funciona.
+PPSSPP 2.0 moved the Linux frontend from **SDL2 to SDL3**. KNULLI's SDL2 includes a
+patched **Mali fbdev** driver (the console has no `/dev/dri`), but SDL3 has no fbdev
+driver. As a result, the standalone 2.0 build compiles but cannot open a window on this
+console. The **libretro core** does not use SDL: RetroArch provides the GL context, so it
+works.
 
-Se pierde la UI nueva de PPSSPP, pero se gana toda la emulación 2.0 (JIT IR ARM64,
-correcciones de render, soporte de firmware PSP, etc.).
+The new PPSSPP UI is not available this way, but all the 2.0 emulation work is: the
+ARM64 IR JIT, rendering fixes, PSP firmware support, and so on.
 
-Detalles técnicos del build original: [`docs/TECHNICAL.md`](docs/TECHNICAL.md).
+Technical details of the original build: [`docs/TECHNICAL.md`](docs/TECHNICAL.md).
 
 ---
 
-## Requisitos
+## Requirements
 
-### Consola
+### Console
 
-- Anbernic con **Allwinner H700** (RG40XX-H, RG35XX-H, RG28XX, etc.).
+- Anbernic device with the **Allwinner H700** SoC (RG40XX-H, RG35XX-H, RG28XX, etc.).
 - **KNULLI / Batocera 42** (kernel 4.9, `libmali`, `/dev/fb0` + `/dev/mali0`).
-- RetroArch 1.22.x en `/usr/bin/retroarch`.
-- SSH como `root` y ~150 MB libres en `/userdata`.
-- PPSSPP 1.x standalone instalado (el proyecto no lo modifica; se usa como referencia
-  para comprobar que sigue intacto).
+- RetroArch 1.22.x at `/usr/bin/retroarch`.
+- Root SSH access and at least ~150 MB free on `/userdata`.
+- The PPSSPP 1.x standalone build installed (the project does not modify it; it is used
+  as a reference to verify that it stays intact).
 
-### Host de compilación
+### Build host
 
-- Linux x86_64, **sin sudo**.
+- Linux x86_64, **no sudo required**.
 - `git`, `make`, `tar`, `xz`, `curl`, `file`, `readelf`, `strings`, `python3`.
-- ~2 GB libres para el toolchain (400 MB), fuente (814 MB) y objetos.
-- Acceso SSH a la consola (clave o contraseña).
+- ~2 GB free for the toolchain (400 MB), source (814 MB) and object files.
+- SSH access to the console (key or password).
 
-### Red / SSH
+### Network / SSH
 
-El repo **no incluye credenciales**. Configura una clave:
+The repository does **not** contain credentials. Set up a key:
 
 ```bash
 ssh-keygen -t ed25519 -f ~/.ssh/ppsspp2-h700
-ssh-copy-id -i ~/.ssh/ppsspp2-h700.pub root@<IP_DE_TU_CONSOLA>
-export DEVICE=root@<IP_DE_TU_CONSOLA>
+ssh-copy-id -i ~/.ssh/ppsspp2-h700.pub root@<CONSOLE_IP>
+export DEVICE=root@<CONSOLE_IP>
 ```
 
 ---
 
-## Instalación sin compilar (release)
+## Install without compiling (release)
 
-Si no quieres montar el toolchain ni compilar, descarga el tarball de la release
-`v2.0-h700` (core ya compilado + assets + scripts):
+If you do not want to set up the toolchain or build the core, download the `v2.0-h700`
+release tarball (prebuilt core + assets + scripts):
 
 ```bash
 gh release download v2.0-h700 --repo vdirienzo/ppsspp2-h700
 tar xzf ppsspp2-h700-v2.0.tar.gz
 cd ppsspp2-h700-v2.0
 
-export DEVICE=root@<IP_DE_TU_CONSOLA>
+export DEVICE=root@<CONSOLE_IP>
 ./scripts/install.sh
 ```
 
-También puedes descargarlo desde la pestaña **Releases** del repo. El tarball no incluye
-ROMs, BIOS ni credenciales; el instalador copia el core/assets y configura la consola.
+You can also download it from the repository's **Releases** tab. The tarball contains no
+ROMs, BIOS files, covers or credentials; the installer copies the core/assets and
+configures the console.
 
 ---
 
-## Instalación rápida (compilando)
+## Quick start (build from source)
 
 ```bash
 git clone https://github.com/vdirienzo/ppsspp2-h700.git
 cd ppsspp2-h700
-export DEVICE=root@<IP_DE_TU_CONSOLA>
+export DEVICE=root@<CONSOLE_IP>
 
-./scripts/build.sh      # toolchain + fuente + core (~15-25 min la primera vez)
-./scripts/install.sh    # copia y configura la consola (~1 min)
+./scripts/build.sh      # toolchain + source + core (~15-25 min the first time)
+./scripts/install.sh    # copy and configure the console (~1 min)
 ```
 
-Al terminar: **Tools → PPSSPP 2.0 (prueba) → Playlists → `psp` → A**.
+When it finishes: **Tools → PPSSPP 2.0 → Playlists → `psp` → A**.
 
-Si ya tienes el core compilado, puedes saltarte `build.sh` y hacer:
+If you already have a compiled core, you can skip `build.sh`:
 
 ```bash
-CORE=/ruta/a/ppsspp_libretro.so ASSETS=/ruta/a/ppsspp/assets ./scripts/install.sh
+CORE=/path/to/ppsspp_libretro.so ASSETS=/path/to/ppsspp/assets ./scripts/install.sh
 ```
 
 ---
 
-## Guía paso a paso (para una IA o un humano)
+## Step-by-step guide (for an AI or a human)
 
-> Regla: no improvises rutas ni valores. Si un comando no devuelve lo esperado, para y
-> consulta [Solución de problemas](#solución-de-problemas).
+> Rule: do not improvise paths or values. If a command does not produce the expected
+> output, stop and read [Troubleshooting](#troubleshooting).
 
-### 0. Comprobar la consola
+### 0. Check the console
 
 ```bash
-export DEVICE=root@<IP_DE_TU_CONSOLA>
+export DEVICE=root@<CONSOLE_IP>
 ssh "$DEVICE" 'uname -m; ldd --version | head -1; test -e /dev/fb0 && echo fb0; test -e /dev/mali0 && echo mali0; df -h /userdata | tail -1'
 ```
 
-Esperado: `aarch64`, `2.40`, `fb0`, `mali0` y espacio libre suficiente.
+Expected: `aarch64`, `2.40`, `fb0`, `mali0`, and enough free space.
 
-### 1. Clonar el repo
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/vdirienzo/ppsspp2-h700.git
 cd ppsspp2-h700
 ```
 
-### 2. Compilar el core
+### 2. Build the core
 
 ```bash
 DEVICE="$DEVICE" ./scripts/build.sh
 ```
 
-Esperado al final:
+Expected output at the end:
 
 ```
 ==> Verifying artifact
@@ -141,17 +143,17 @@ Esperado al final:
 <md5>  .../dist/ppsspp_libretro.so
 ```
 
-El script descarga el toolchain Bootlin, clona PPSSPP `v2.0` con submódulos, copia las
-libs Mali de la consola, aplica el workaround de X11/Vulkan y compila con
+The script downloads the Bootlin toolchain, clones PPSSPP `v2.0` with submodules, copies
+the console's Mali libraries, applies the X11/Vulkan workaround and builds with
 `TARGET_ARCH=arm64`.
 
-### 3. Instalar en la consola
+### 3. Install on the console
 
 ```bash
 DEVICE="$DEVICE" ./scripts/install.sh
 ```
 
-Esperado al final:
+Expected output at the end:
 
 ```
 OK
@@ -159,11 +161,11 @@ OK
   assets:     182 files
   playlist:   100 items
   covers:     100 files
-  tools:      /userdata/roms/tools/PPSSPP 2.0 (prueba).sh
+  tools:      /userdata/roms/tools/PPSSPP 2.0.sh
   old PPSSPP: unchanged
 ```
 
-### 4. Verificar
+### 4. Verify
 
 ```bash
 ssh "$DEVICE" 'md5sum /userdata/system/tools/ppsspp2/cores/ppsspp_libretro.so'
@@ -171,215 +173,217 @@ ssh "$DEVICE" 'grep -E "^(config_save_on_exit|menu_driver|menu_thumbnails|playli
 ssh "$DEVICE" 'grep -E "^ppsspp_(auto_frameskip|frameskip|texture_anisotropic_filtering|internal_resolution|cpu_core) " /userdata/system/tools/ppsspp2/config/core-options.cfg'
 ```
 
-Esperado:
+Expected:
 
-- `config_save_on_exit = "false"` (la entrada usa una copia temporal, así que la canónica
-  no se reescribe).
+- `config_save_on_exit = "false"` (the launcher uses a temporary copy, so the canonical
+  config is not rewritten).
 - `menu_driver = "ozone"`, `menu_thumbnails = "3"`, `playlist_right_thumbnail_mode = "4"`.
 - `ppsspp_auto_frameskip = "disabled"`, `ppsspp_frameskip = "disabled"`,
-  `ppsspp_texture_anisotropic_filtering = "disabled"`, `ppsspp_internal_resolution = "480x272"`,
-  `ppsspp_cpu_core = "JIT"`.
+  `ppsspp_texture_anisotropic_filtering = "disabled"`,
+  `ppsspp_internal_resolution = "480x272"`, `ppsspp_cpu_core = "JIT"`.
 
-### 5. Probar
+### 5. Try it
 
-1. Menú principal → **Tools** → **PPSSPP 2.0 (prueba)**.
-2. Se abre Ozone en **Playlists**. Bajar **3 veces** hasta `psp` y pulsar **A**.
-3. Elegir juego: la portada aparece a la derecha; **A** para jugar.
-4. Salir con **hotkey + Start** (el mapeo de KNULLI; ver `/usr/share/evmapy/psp.ppsspp.keys`).
+1. Main menu → **Tools** → **PPSSPP 2.0**.
+2. Ozone opens on **Playlists**. Press **Down 3 times** to `psp`, then **A**.
+3. Pick a game: the cover appears on the right; press **A** to play.
+4. Exit with **hotkey + Start** (KNULLI mapping; see `/usr/share/evmapy/psp.ppsspp.keys`).
 
-La entrada aplica un boost temporal de GPU (240 → 696 MHz) y lo restaura al salir.
+The launcher applies a temporary GPU boost (240 → 696 MHz) and restores it on exit.
 
-### 6. Desinstalar (opcional)
+### 6. Uninstall (optional)
 
 ```bash
 DEVICE="$DEVICE" ./scripts/uninstall.sh
 ```
 
-Guarda antes un backup de `saves/` y `states/`; el script también crea un tar en
-`/userdata/saves/ppsspp2-backup-<fecha>.tar`. No toca el PPSSPP viejo.
+Back up `saves/` and `states/` first; the script also creates a tarball in
+`/userdata/saves/ppsspp2-backup-<date>.tar`. The old PPSSPP is not touched.
 
 ---
 
-## Qué hace el instalador
+## What the installer does
 
-Crea y rellena:
+It creates and populates:
 
 ```
 /userdata/system/tools/ppsspp2/
 ├── cores/ppsspp_libretro.so
 ├── cores/info/ppsspp_libretro.info
-├── system/PPSSPP/            # assets de v2.0 (182 ficheros)
-├── config/core-options.cfg   # perfil de rendimiento
+├── system/PPSSPP/            # v2.0 assets (182 files)
+├── config/core-options.cfg   # performance profile
 ├── config/  saves/  states/  logs/  screenshots/  playlists/
-├── thumbnails/psp/Named_Boxarts/   # 100 portadas
-└── retroarch.cfg             # copia aislada de retroarchcustom.cfg
+├── thumbnails/psp/Named_Boxarts/   # 100 covers
+└── retroarch.cfg             # isolated copy of retroarchcustom.cfg
 ```
 
-Y además:
+It also creates:
 
-- `/userdata/roms/tools/PPSSPP 2.0 (prueba).sh` — entrada con boost de GPU.
-- `/userdata/roms/tools/images/PPSSPP 2.0 (prueba)-{image,thumb,marquee}.png` — icono.
-- `/userdata/roms/tools/gamelist.xml` — asocia la entrada con el icono (merge idempotente).
+- `/userdata/roms/tools/PPSSPP 2.0.sh` — launcher with the GPU boost.
+- `/userdata/roms/tools/images/PPSSPP 2.0-{image,thumb,marquee}.png` — icon.
+- `/userdata/roms/tools/gamelist.xml` — associates the entry with the icon (idempotent
+  merge; removes the old `PPSSPP 2.0 (prueba)` entry if it exists).
 
-El `retroarch.cfg` se genera a partir del `retroarchcustom.cfg` global, cambiando solo
-las rutas de sistema/saves/estados/playlists/logs/thumbnails y los ajustes de rendimiento.
-La entrada lanza RetroArch con una **copia temporal** de esa config para que RetroArch no
-la reescriba.
+The `retroarch.cfg` is generated from the global `retroarchcustom.cfg`, changing only the
+system/saves/states/playlists/logs/thumbnails paths and the performance settings. The
+launcher runs RetroArch with a **temporary copy** of that config so RetroArch cannot
+rewrite the canonical one.
 
-**No modifica** `/usr/bin/PPSSPP`, `/usr/share/ppsspp`, la config del PPSSPP viejo ni
-`retroarchcustom.cfg` global. El instalador compara sus md5 antes/después y aborta si algo
-cambia.
-
----
-
-## Uso
-
-1. **Tools → PPSSPP 2.0 (prueba)**.
-2. **Playlists → `psp`** (3 × abajo, A).
-3. Elige juego; la portada se ve en el panel derecho de Ozone.
-4. **A** para jugar; **hotkey + Start** para salir.
-
-![Portadas en Ozone](screenshots/covers.png)
+**It does not modify** `/usr/bin/PPSSPP`, `/usr/share/ppsspp`, the old PPSSPP config or
+the global `retroarchcustom.cfg`. The installer compares their md5 before/after and aborts
+if anything changes.
 
 ---
 
-## Rendimiento
+## Usage
 
-El cuello de botella no era PPSSPP: la **GPU Mali** se quedaba a **240 MHz** (mínimo)
-durante el juego porque `simple_ondemand` no subía. Con `min_freq=696000000` la GPU va al
-máximo y el rendimiento cambia por completo:
+1. **Tools → PPSSPP 2.0**.
+2. **Playlists → `psp`** (Down 3 times, A).
+3. Pick a game; the cover is shown in Ozone's right panel.
+4. **A** to play; **hotkey + Start** to exit.
 
-| Prueba | GPU 240 MHz | GPU 696 MHz |
+![Covers in Ozone](screenshots/covers.png)
+
+---
+
+## Performance
+
+The bottleneck was not PPSSPP: the **Mali GPU** stayed at **240 MHz** (minimum) during
+gameplay because `simple_ondemand` did not ramp up. With `min_freq=696000000` the GPU runs
+at full speed and performance changes completely:
+
+| Test | GPU 240 MHz | GPU 696 MHz |
 |---|---|---|
-| Daxter, pantalla de título | 15.07 FPS | **59.70 FPS** |
-| Burnout Legends, título | — | **59.75 FPS** |
+| Daxter, title screen | 15.07 FPS | **59.70 FPS** |
+| Burnout Legends, title | — | **59.75 FPS** |
 
-![Daxter a 59.70 FPS](screenshots/fps-daxter.png)
+![Daxter at 59.70 FPS](screenshots/fps-daxter.png)
 
-![Burnout Legends a 59.75 FPS](screenshots/fps-burnout.png)
+![Burnout Legends at 59.75 FPS](screenshots/fps-burnout.png)
 
-- La entrada de Tools aplica el boost (`696 MHz`) y lo restaura al salir
-  (`trap` + `wait`). Si se mata con SIGKILL, revertir con
+- The Tools launcher applies the boost (`696 MHz`) and restores it on exit
+  (`trap` + `wait`). If the process is killed with SIGKILL, revert with
   `echo 0 > /sys/class/devfreq/gpu/min_freq`.
-- CPU: el kernel limita a **1512 MHz** (`scaling_max_freq`); `performance` no sube más.
-  Se deja `schedutil`.
-- Opciones del core (`config/core-options.cfg`): resolución **1x (480x272)**, filtro
-  anisotrópico **off**, `lower_resolution_for_effects=Safe`, JIT, fast memory, IO fast.
-- **Auto-frameskip y frameskip desactivados**: en este core libretro hacían caer la tasa
-  presentada a ~15 FPS y partían la imagen.
+- CPU: the kernel caps it at **1512 MHz** (`scaling_max_freq`); `performance` does not go
+  higher, so `schedutil` is kept.
+- Core options (`config/core-options.cfg`): **1x (480x272)** resolution, anisotropic
+  filtering **off**, `lower_resolution_for_effects=Safe`, JIT, fast memory, fast IO.
+- **Auto-frameskip and frameskip are disabled**: in this libretro core they dropped the
+  presented rate to ~15 FPS and tore the image.
 - `video_threaded=true`, `video_vsync=true`, `video_smooth=false`.
 
-El boost sube consumo y temperatura. Se aplica solo durante la sesión de PPSSPP. Para
-quitar el boost, edita `config/tools-entry.sh` y elimina la línea
-`echo 696000000 > "$GPU/min_freq"` (y el `restore_gpu` si quieres).
+The boost increases power draw and heat. It is applied only during the PPSSPP session. To
+remove it, edit `config/tools-entry.sh` and delete the
+`echo 696000000 > "$GPU/min_freq"` line (and the `restore_gpu` call if desired).
 
 ---
 
-## Portadas
+## Covers
 
-Se usan las imágenes que ya descargó **EmulationStation**:
-
-```
-/userdata/roms/psp/images/<juego>-image.png
-```
-
-y se copian (con fallback `-mix`, `-thumb`, `-marquee`) a lo que espera RetroArch:
+The project uses the images already downloaded by **EmulationStation**:
 
 ```
-/userdata/system/tools/ppsspp2/thumbnails/psp/Named_Boxarts/<juego>.png
+/userdata/roms/psp/images/<game>-image.png
 ```
 
-- **100/100** juegos con imagen en la biblioteca de prueba.
-- RetroArch sanea `&*/:`"<>?\|` a `_`; el script hace lo mismo.
-- En el enum de playlist de RetroArch, **boxarts = 4** (3 es “títulos”), por eso
-  `playlist_right_thumbnail_mode = "4"` y `menu_thumbnails = "3"`.
-- Si añades ROMs, vuelve a ejecutar `./scripts/install.sh` (regenera playlist y portadas
-  de forma idempotente) o, en la consola, `python3 scripts/playlist.py` +
+and copies them (with `-mix`, `-thumb`, `-marquee` fallbacks) to the layout RetroArch
+expects:
+
+```
+/userdata/system/tools/ppsspp2/thumbnails/psp/Named_Boxarts/<game>.png
+```
+
+- **100/100** games have an image in the test library.
+- RetroArch sanitizes `&*/:`"<>?\|` to `_`; the script does the same.
+- In RetroArch's playlist enum, **boxarts = 4** (3 means "titles"), hence
+  `playlist_right_thumbnail_mode = "4"` and `menu_thumbnails = "3"`.
+- If you add ROMs, run `./scripts/install.sh` again (it regenerates the playlist and
+  covers idempotently), or on the console run `python3 scripts/playlist.py` +
   `python3 scripts/covers.py`.
 
-Las portadas son las `-image` de ES (capturas 480×272). Si prefieres el compuesto `-mix`
-(portada + consola + logo), cambia el orden de `SUFFIXES` en `scripts/covers.py`.
+The covers are ES's `-image` files (480×272 screenshots). If you prefer the `-mix`
+composite (box art + console + logo), change the order of `SUFFIXES` in
+`scripts/covers.py`.
 
 ---
 
-## Verificación (checklist)
+## Verification checklist
 
-| Comprobación | Cómo | Esperado |
+| Check | How | Expected |
 |---|---|---|
-| Core aarch64 | `file dist/ppsspp_libretro.so` (host) | ELF aarch64 |
-| Versión | `strings -a dist/ppsspp_libretro.so \| grep -x 'v2\.0'` | `v2.0` |
-| Dependencia GPU | `readelf -d dist/ppsspp_libretro.so \| grep NEEDED` | `libmali.so.0` |
-| Core en consola | `md5sum .../cores/ppsspp_libretro.so` | igual que el host |
+| aarch64 core | `file dist/ppsspp_libretro.so` (host) | ELF aarch64 |
+| Version | `strings -a dist/ppsspp_libretro.so \| grep -x 'v2\.0'` | `v2.0` |
+| GPU dependency | `readelf -d dist/ppsspp_libretro.so \| grep NEEDED` | `libmali.so.0` |
+| Core on console | `md5sum .../cores/ppsspp_libretro.so` | matches the host |
 | Assets | `find .../system/PPSSPP -type f \| wc -l` | 182 |
 | Playlist | `python3 -c '...'` | 100 items |
-| Portadas | `find .../thumbnails -type f \| wc -l` | 100 |
-| Aislamiento | `grep config_save_on_exit .../retroarch.cfg` | `"false"` |
-| GPU boost | `cat /sys/class/devfreq/gpu/min_freq` durante/después | 696000000 / 0 |
-| PPSSPP viejo | `md5sum /usr/bin/PPSSPP` antes/después | idéntico |
-| Icono | Tools en ES | logo PPSSPP visible |
+| Covers | `find .../thumbnails -type f \| wc -l` | 100 |
+| Isolation | `grep config_save_on_exit .../retroarch.cfg` | `"false"` |
+| GPU boost | `cat /sys/class/devfreq/gpu/min_freq` during/after | 696000000 / 0 |
+| Old PPSSPP | `md5sum /usr/bin/PPSSPP` before/after | identical |
+| Icon | Tools in ES | PPSSPP logo visible |
 
 ---
 
-## Solución de problemas
+## Troubleshooting
 
-**`ALSA ... Host is down` / sin audio**
-La entrada exporta `XDG_RUNTIME_DIR=/var/run` (ALSA → PipeWire). Si lanzas RetroArch a
-mano, expórtalo también.
+**`ALSA ... Host is down` / no audio**
+The launcher exports `XDG_RUNTIME_DIR=/var/run` (ALSA → PipeWire). Export it too if you
+start RetroArch manually.
 
-**La GPU sigue a 240 MHz / FPS bajos**
-Comprueba `cat /sys/class/devfreq/gpu/min_freq`. La entrada lo pone a 696000000. Si el
-proceso murió con SIGKILL, ejecuta `echo 0 > /sys/class/devfreq/gpu/min_freq` y vuelve a
-abrir la entrada.
+**GPU stays at 240 MHz / low FPS**
+Check `cat /sys/class/devfreq/gpu/min_freq`. The launcher sets it to 696000000. If the
+process died with SIGKILL, run `echo 0 > /sys/class/devfreq/gpu/min_freq` and open the
+entry again.
 
-**Las portadas muestran el placeholder**
-Verifica `playlist_right_thumbnail_mode = "4"`, `menu_thumbnails = "3"`,
-`thumbnails_directory` y que el fichero existe en `thumbnails/psp/Named_Boxarts/`.
-Recuerda: **boxarts = 4**, no 3.
+**Covers show the placeholder**
+Verify `playlist_right_thumbnail_mode = "4"`, `menu_thumbnails = "3"`,
+`thumbnails_directory`, and that the file exists in `thumbnails/psp/Named_Boxarts/`.
+Remember: **boxarts = 4**, not 3.
 
-**El core no carga**
-En la consola: `ldconfig -p | grep libmali` debe mostrar `/usr/lib64/libmali.so.0`.
-El core está enlazado contra `libmali.so.0` (los `libEGL.so.1`/`libGLESv2.so.2` de KNULLI
-son stubs vacíos).
+**The core does not load**
+On the console, `ldconfig -p | grep libmali` must show `/usr/lib64/libmali.so.0`. The core
+is linked against `libmali.so.0` (KNULLI's `libEGL.so.1`/`libGLESv2.so.2` are empty stubs).
 
-**Error de build `X11/Xlib.h`**
-El Makefile define `VK_USE_PLATFORM_XLIB_KHR`; los wrappers de `scripts/build.sh` añaden
-`-UVK_USE_PLATFORM_XLIB_KHR`. No compiles a mano sin ellos.
+**Build error `X11/Xlib.h`**
+The Makefile defines `VK_USE_PLATFORM_XLIB_KHR`; the wrappers in `scripts/build.sh` add
+`-UVK_USE_PLATFORM_XLIB_KHR`. Do not build manually without them.
 
-**Se compiló el JIT de x86-64**
-Falta `TARGET_ARCH=arm64` en la línea de comandos de `make`. El script ya lo pasa.
+**The x86-64 JIT got compiled**
+`TARGET_ARCH=arm64` is missing from the `make` command line. The script passes it.
 
-**El icono no aparece en Tools**
-Reinicia EmulationStation o la consola; el `gamelist.xml` nuevo se lee al cargar el
-sistema. Comprueba que existe `tools/images/PPSSPP 2.0 (prueba)-image.png`.
+**The icon does not appear in Tools**
+Restart EmulationStation or the console; the new `gamelist.xml` is read when the system
+loads. Check that `tools/images/PPSSPP 2.0-image.png` exists.
 
-**ES arranca directamente en Tools**
-No lo configura este proyecto. Si lo hiciste a mano, elimina `StartupSystem` de
-`/userdata/system/configs/emulationstation/es_settings.cfg` y reinicia ES.
+**ES boots directly into Tools**
+This project does not configure that. If you did it manually, remove `StartupSystem` from
+`/userdata/system/configs/emulationstation/es_settings.cfg` and restart ES.
 
 ---
 
-## Estructura del repositorio
+## Repository layout
 
 ```
 .
 ├── README.md
-├── LICENSE                 # GPL-2.0-or-later (texto de PPSSPP)
-├── NOTICE.md               # créditos y alcance
+├── LICENSE                 # GPL-2.0-or-later (PPSSPP license text)
+├── NOTICE.md               # credits and scope
 ├── Makefile                # build / install / uninstall
 ├── config/
-│   ├── core-options.cfg    # perfil de rendimiento del core
-│   ├── tools-entry.sh      # lanzador con boost de GPU + config temporal
-│   └── gamelist.xml        # asociación del icono en ES
+│   ├── core-options.cfg    # core performance profile
+│   ├── tools-entry.sh      # launcher with GPU boost + temporary config
+│   └── gamelist.xml        # ES icon association
 ├── scripts/
-│   ├── build.sh            # toolchain + fuente + core
-│   ├── install.sh          # host → consola
-│   ├── install-remote.sh   # configuración en la consola
+│   ├── build.sh            # toolchain + source + core
+│   ├── install.sh          # host → console
+│   ├── install-remote.sh   # configuration on the console
 │   ├── uninstall.sh
 │   ├── playlist.py         # /userdata/roms/psp → psp.lpl
-│   ├── covers.py           # imágenes ES → Named_Boxarts
-│   └── make-icon.sh        # icono 320×200 de Tools
+│   ├── covers.py           # ES images → Named_Boxarts
+│   └── make-icon.sh        # 320×200 Tools icon
 ├── docs/
-│   └── TECHNICAL.md        # notas del build original
+│   └── TECHNICAL.md        # original build notes
 └── screenshots/
     ├── tools-icon.png
     ├── covers.png
@@ -389,16 +393,16 @@ No lo configura este proyecto. Si lo hiciste a mano, elimina `StartupSystem` de
 
 ---
 
-## Créditos, licencia y alcance
+## Credits, license and scope
 
-- **PPSSPP v2.0**: © Henrik Rydgård y contribuidores, GPL-2.0-or-later.
-  Fuente: <https://github.com/hrydgard/ppsspp/tree/v2.0>.
-  Commit de referencia: `30ac244e064748164c2ea4a135a597761aa1ab63`.
-- Toolchain: [Bootlin](https://toolchains.bootlin.com/) `aarch64--glibc--stable-2024.05-1`
-  (GCC 13.3, glibc 2.39).
-- Este repo contiene **scripts, configuración y documentación**; no incluye ROMs de PSP,
-  BIOS, portadas descargadas ni credenciales.
-- `libmali.so.0` es un blob propietario del firmware; no se redistribuye. El build lo copia
-  de la propia consola.
-- Los scripts y la documentación se distribuyen bajo **GPL-2.0-or-later**, igual que
-  PPSSPP. Ver [`LICENSE`](LICENSE) y [`NOTICE.md`](NOTICE.md).
+- **PPSSPP v2.0**: © Henrik Rydgård and contributors, GPL-2.0-or-later.
+  Source: <https://github.com/hrydgard/ppsspp/tree/v2.0>.
+  Reference commit: `30ac244e064748164c2ea4a135a597761aa1ab63`.
+- Toolchain: [Bootlin](https://toolchains.bootlin.com/)
+  `aarch64--glibc--stable-2024.05-1` (GCC 13.3, glibc 2.39).
+- This repository contains **scripts, configuration and documentation**. It does not
+  include PSP ROMs, BIOS files, downloaded covers or credentials.
+- `libmali.so.0` is a proprietary firmware blob; it is not redistributed. The build script
+  copies it from the console.
+- The scripts and documentation are distributed under **GPL-2.0-or-later**, the same as
+  PPSSPP. See [`LICENSE`](LICENSE) and [`NOTICE.md`](NOTICE.md).
