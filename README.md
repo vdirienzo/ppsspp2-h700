@@ -178,8 +178,8 @@ ssh "$DEVICE" 'grep -E "^ppsspp_(auto_frameskip|frameskip|texture_anisotropic_fi
 
 Expected:
 
-- `config_save_on_exit = "false"` (the launcher uses a temporary copy, so the canonical
-  config is not rewritten).
+- `config_save_on_exit = "false"` (leaving RetroArch does not rewrite the config; a manual
+  "Save Current Configuration" persists to this file).
 - `menu_driver = "ozone"`, `menu_thumbnails = "3"`, `playlist_right_thumbnail_mode = "4"`.
 - `ppsspp_auto_frameskip = "disabled"`, `ppsspp_frameskip = "disabled"`,
   `ppsspp_texture_anisotropic_filtering = "disabled"`,
@@ -232,8 +232,10 @@ If an older version installed the entry under Tools, the installer removes that 
 
 The `retroarch.cfg` is generated from the global `retroarchcustom.cfg`, changing only the
 system/saves/states/playlists/logs/thumbnails paths and the performance settings. The
-launcher runs RetroArch with a **temporary copy** of that config so RetroArch cannot
-rewrite the canonical one.
+launcher loads that file directly. `config_save_on_exit` stays `false`, so leaving
+RetroArch does not rewrite it; **Configuration → Save Current Configuration** writes your
+changes to `/userdata/system/tools/ppsspp2/retroarch.cfg`, so they persist across reboots.
+Core options are saved separately to `config/core-options.cfg`.
 
 **It does not modify** `/usr/bin/PPSSPP`, `/usr/share/ppsspp`, the old PPSSPP config or
 the global `retroarchcustom.cfg`. The installer compares their md5 before/after and aborts
@@ -259,8 +261,11 @@ at full speed and performance changes completely:
 
 | Test | GPU 240 MHz | GPU 696 MHz |
 |---|---|---|
-| Daxter, title screen | 15.07 FPS | **59.70 FPS** |
+| Daxter, title screen | 15.07 FPS | **59.5–59.8 FPS** |
 | Burnout Legends, title | — | **59.75 FPS** |
+
+Revalidated on 2026-12-13 with the launcher boost: Daxter title at **59.51 / 59.83 / 59.73 FPS**
+(samples at 15/20/25 s), GPU at 696 MHz during the run and restored to 0 after exit.
 
 
 
@@ -343,6 +348,13 @@ entry again.
 Verify `playlist_right_thumbnail_mode = "4"`, `menu_thumbnails = "3"`,
 `thumbnails_directory`, and that the file exists in `thumbnails/psp/Named_Boxarts/`.
 Remember: **boxarts = 4**, not 3.
+
+**Settings are lost after closing RetroArch**
+Older versions ran RetroArch with a temporary copy of `retroarch.cfg` in `/tmp`, so
+"Save Current Configuration" was deleted on exit. Update the launcher; the current one
+loads the canonical config, and **Configuration → Save Current Configuration** writes to
+`/userdata/system/tools/ppsspp2/retroarch.cfg`. Core options are saved automatically to
+`config/core-options.cfg`.
 
 **The core does not load**
 On the console, `ldconfig -p | grep libmali` must show `/usr/lib64/libmali.so.0`. The core

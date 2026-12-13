@@ -39,15 +39,15 @@ La entrada de Emulators:
 ```bash
 #!/bin/bash
 # PPSSPP 2.0 (libretro) launcher for KNULLI / Anbernic H700.
-# - Uses a temporary copy of retroarch.cfg so RetroArch cannot rewrite the
-#   canonical isolated config.
+# - Loads the isolated retroarch.cfg directly. config_save_on_exit is false, so
+#   exiting does not rewrite it, but "Save Current Configuration" in the
+#   RetroArch menu persists changes to the canonical file on /userdata.
 # - The Mali GPU often stays at 240 MHz with simple_ondemand; force it to
 #   696 MHz for the session and restore the original min_freq on exit.
 
 CORE=/userdata/system/tools/ppsspp2/cores/ppsspp_libretro.so
 CONF=/userdata/system/tools/ppsspp2/retroarch.cfg
 GPU=/sys/class/devfreq/gpu
-CONF_TMP="/tmp/ppsspp2-retroarch.$$.cfg"
 
 if [ ! -f "$CORE" ]; then
   echo "PPSSPP 2.0 core not installed yet"
@@ -59,17 +59,15 @@ ORIG_GPU_MIN="$(cat "$GPU/min_freq" 2>/dev/null)"
 
 restore_all() {
   [ -n "$ORIG_GPU_MIN" ] && echo "$ORIG_GPU_MIN" > "$GPU/min_freq" 2>/dev/null
-  rm -f "$CONF_TMP" 2>/dev/null
 }
 
-cp -f "$CONF" "$CONF_TMP"
 export HOME=/userdata/system
 export XDG_CONFIG_HOME=/userdata/system/configs
 export XDG_RUNTIME_DIR=/var/run
 
 [ -w "$GPU/min_freq" ] && echo 696000000 > "$GPU/min_freq" 2>/dev/null
 
-/usr/bin/retroarch -L "$CORE" --config "$CONF_TMP" --menu &
+/usr/bin/retroarch -L "$CORE" --config "$CONF" --menu &
 RA_PID=$!
 
 trap 'kill "$RA_PID" 2>/dev/null; restore_all; exit 143' INT TERM
@@ -193,8 +191,9 @@ strings -a ppsspp_libretro.so | grep -x 'v2\.0'  ->  v2.0
 | Daxter (900 frames, captura) | **OK** — título 3D real, `EXIT=0` |
 | Jeanne d'Arc (600 frames) | **OK** — logo de arranque, `EXIT=0` |
 | Menú de RetroArch | **OK** — captura de framebuffer con Ozone, playlist `psp` y `PPSSPP (v2.0)` |
-| Rendimiento Daxter | **OK** — 15.07 → **59.70 FPS** con GPU a 696 MHz |
+| Rendimiento Daxter | **OK** — 15.07 → **59.51 / 59.83 / 59.73 FPS** (15/20/25 s) con GPU a 696 MHz |
 | Rendimiento Burnout Legends | **OK** — **59.75 FPS** |
+| Persistencia de config | **OK** — el lanzador carga `retroarch.cfg` de `/userdata`; el guardado escribe ahí (probado con auto-save en una copia; ya no se usa `/tmp`) |
 | Portadas | **OK** — 100/100 visibles en Ozone (`Named_Boxarts`) |
 | Icono en Emulators | **OK** — logo PPSSPP visible en ES Emulators (captura fb) |
 | Audio | **OK** con `XDG_RUNTIME_DIR=/var/run` (ALSA → PipeWire). Sin esa variable: `Host is down` |
@@ -227,8 +226,10 @@ Evidencia en `screenshots/` y en
   `aarch64-linux-gnu-strip --strip-unneeded` (~12–14 MB).
 - Sin Vulkan. GLES 3.2 vía `libmali`.
 - Saves y estados **aislados**: no continúan las partidas del PPSSPP 1.19.3.
-- La entrada usa una **copia temporal** de `retroarch.cfg`; así la config canónica no se
-  reescribe al salir de RetroArch (`config_save_on_exit` se mantiene en `false`).
+- La entrada carga `retroarch.cfg` directamente. `config_save_on_exit` está en `false`,
+  así que salir no lo reescribe; **Configuration → Save Current Configuration** guarda los
+  cambios en `/userdata/system/tools/ppsspp2/retroarch.cfg` y persisten tras reiniciar.
+  Las opciones del core se guardan aparte en `config/core-options.cfg`.
 
 ## Desinstalar
 
