@@ -65,7 +65,26 @@ export DEVICE=root@<IP_DE_TU_CONSOLA>
 
 ---
 
-## Instalación rápida
+## Instalación sin compilar (release)
+
+Si no quieres montar el toolchain ni compilar, descarga el tarball de la release
+`v2.0-h700` (core ya compilado + assets + scripts):
+
+```bash
+gh release download v2.0-h700 --repo vdirienzo/ppsspp2-h700
+tar xzf ppsspp2-h700-v2.0.tar.gz
+cd ppsspp2-h700-v2.0
+
+export DEVICE=root@<IP_DE_TU_CONSOLA>
+./scripts/install.sh
+```
+
+También puedes descargarlo desde la pestaña **Releases** del repo. El tarball no incluye
+ROMs, BIOS ni credenciales; el instalador copia el core/assets y configura la consola.
+
+---
+
+## Instalación rápida (compilando)
 
 ```bash
 git clone https://github.com/vdirienzo/ppsspp2-h700.git
