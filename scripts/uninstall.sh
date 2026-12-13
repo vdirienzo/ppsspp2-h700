@@ -10,7 +10,8 @@ command -v ssh >/dev/null || { echo "ERROR: missing ssh" >&2; exit 1; }
 ssh -o ConnectTimeout=10 "$DEVICE" 'bash -s' <<'REMOTE'
 set -euo pipefail
 BASE=/userdata/system/tools/ppsspp2
-TOOLS=/userdata/roms/tools
+EMULATORS=/userdata/roms/emulators
+LEGACY_TOOLS=/userdata/roms/tools
 NAME="PPSSPP 2.0"
 OLD_NAME="PPSSPP 2.0 (prueba)"
 TS=$(date +%Y%m%d-%H%M%S)
@@ -22,28 +23,35 @@ if [ -d "$BASE" ]; then
   echo "removed $BASE (saves/states backup: /userdata/saves/ppsspp2-backup-$TS.tar)"
 fi
 
-rm -f "$TOOLS/$NAME.sh" "$TOOLS/$OLD_NAME.sh"
-rm -f "$TOOLS/images/$NAME"-*.png
-rm -f "$TOOLS/images/$OLD_NAME"-*.png
+rm -f "$EMULATORS/$NAME.sh" "$EMULATORS/$OLD_NAME.sh"
+rm -f "$EMULATORS/images/$NAME"-*.png "$EMULATORS/images/$OLD_NAME"-*.png
+rm -f "$LEGACY_TOOLS/$NAME.sh" "$LEGACY_TOOLS/$OLD_NAME.sh"
+rm -f "$LEGACY_TOOLS/images/$NAME"-*.png "$LEGACY_TOOLS/images/$OLD_NAME"-*.png
 
-if [ -f "$TOOLS/gamelist.xml" ]; then
-  python3 - "$TOOLS/gamelist.xml" "$NAME" "$OLD_NAME" <<'PY'
+python3 - "$EMULATORS/gamelist.xml" "$LEGACY_TOOLS/gamelist.xml" "$NAME" "$OLD_NAME" <<'PY'
 import os
 import sys
 import xml.etree.ElementTree as ET
 
-path, name, old_name = sys.argv[1:4]
-tree = ET.parse(path)
-root = tree.getroot()
-for game in list(root.findall("game")):
-    if (game.findtext("path") or "") in (f"./{name}.sh", f"./{old_name}.sh"):
-        root.remove(game)
-if root.findall("game"):
-    tree.write(path, encoding="utf-8", xml_declaration=True)
-else:
-    os.remove(path)
+emu_path, legacy_path, name, old_name = sys.argv[1:5]
+paths = {f"./{name}.sh", f"./{old_name}.sh"}
+
+def clean(path):
+    if not os.path.exists(path):
+        return
+    tree = ET.parse(path)
+    root = tree.getroot()
+    for game in list(root.findall("game")):
+        if (game.findtext("path") or "") in paths:
+            root.remove(game)
+    if root.findall("game"):
+        tree.write(path, encoding="utf-8", xml_declaration=True)
+    else:
+        os.remove(path)
+
+clean(emu_path)
+clean(legacy_path)
 PY
-fi
 
 echo "uninstalled. Old PPSSPP and global RetroArch config untouched."
 REMOTE

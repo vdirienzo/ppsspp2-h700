@@ -55,7 +55,7 @@ mkdir -p "$STAGE/assets"
 cp -f "$CORE" "$STAGE/ppsspp_libretro.so"
 cp -R "$ASSETS/." "$STAGE/assets/"
 cp -f "$ROOT/config/core-options.cfg" "$STAGE/core-options.cfg"
-cp -f "$ROOT/config/tools-entry.sh" "$STAGE/tools-entry.sh"
+cp -f "$ROOT/config/entry.sh" "$STAGE/entry.sh"
 cp -f "$ROOT/config/gamelist.xml" "$STAGE/gamelist.xml"
 cp -f "$ROOT/scripts/install-remote.sh" "$STAGE/install-remote.sh"
 cp -f "$ROOT/scripts/playlist.py" "$STAGE/playlist.py"
@@ -70,4 +70,4 @@ tar -C "$STAGE" -cf - . | "${SSH[@]}" "$DEVICE" 'tar -C /tmp/ppsspp2-install -xf
 log "Running installer on the console"
 "${SSH[@]}" "$DEVICE" 'bash /tmp/ppsspp2-install/install-remote.sh'
 
-log "Done. Open Tools -> PPSSPP 2.0 on the console."
+log "Done. Open Emulators -> PPSSPP 2.0 on the console."

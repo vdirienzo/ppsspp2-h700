@@ -1,7 +1,7 @@
 # PPSSPP 2.0 (core libretro) en RG40XX-H — prueba aislada
 
 > **Estado:** funcionando (2026-12-13). PPSSPP **v2.0** como core libretro dentro de
-> RetroArch, en una carpeta propia y accesible desde **Tools**. **No** sustituye ni
+> RetroArch, en una carpeta propia y accesible desde **Emulators**. **No** sustituye ni
 > modifica el PPSSPP 1.19.3 standalone.
 >
 > **Documento técnico.** La guía reproducible y los scripts están en el
@@ -30,11 +30,11 @@ emulación 2.0 (JIT IR ARM64, fixes de render, firmware/XMB, etc.).
 | Assets | `/userdata/system/tools/ppsspp2/system/PPSSPP/` · 182 ficheros de v2.0 |
 | Config | `/userdata/system/tools/ppsspp2/retroarch.cfg` · copia con rutas aisladas |
 | Playlist | `/userdata/system/tools/ppsspp2/playlists/psp.lpl` · 100 juegos (incluye `minis/`) |
-| Entrada Tools | `/userdata/roms/tools/PPSSPP 2.0.sh` |
-| Icono Tools | `/userdata/roms/tools/images/PPSSPP 2.0-image.png` (320×200) + `gamelist.xml` |
+| Entrada Emulators | `/userdata/roms/emulators/PPSSPP 2.0.sh` |
+| Icono Emulators | `/userdata/roms/emulators/images/PPSSPP 2.0-image.png` (320×200) + `gamelist.xml` |
 | Saves/estados | `/userdata/system/tools/ppsspp2/{saves,states}/` (aislados) |
 
-La entrada de Tools:
+La entrada de Emulators:
 
 ```bash
 #!/bin/bash
@@ -91,7 +91,7 @@ máximo y el rendimiento cambia por completo:
 | Daxter, pantalla de título | 15.07 FPS | **59.70 FPS** |
 | Burnout Legends, título | — | **59.75 FPS** |
 
-- La entrada de Tools aplica el boost (`696 MHz`) al arrancar y lo **restaura** al salir
+- La entrada de Emulators aplica el boost (`696 MHz`) al arrancar y lo **restaura** al salir
   (`trap` + `wait`). Si el proceso se mata con SIGKILL, puede quedarse a 696 hasta reiniciar;
   para revertir a mano: `echo 0 > /sys/class/devfreq/gpu/min_freq`.
 - CPU: el kernel limita a **1512 MHz** (`scaling_max_freq`); `performance` no sube más.
@@ -127,16 +127,16 @@ y en `psp.lpl`: `"right_thumbnail_mode": 4`. En el enum de playlist, **3 = títu
 **4 = boxarts**; con 3 el panel mostraba el placeholder. El panel derecho de Ozone muestra
 la portada del juego seleccionado.
 
-## Icono en Tools
+## Icono en Emulators
 
 La entrada tiene icono propio en EmulationStation:
 
-- `/userdata/roms/tools/gamelist.xml` asocia `./PPSSPP 2.0.sh` con
+- `/userdata/roms/emulators/gamelist.xml` asocia `./PPSSPP 2.0.sh` con
   `./images/PPSSPP 2.0-image.png`, `-thumb.png` y `-marquee.png`.
 - El icono `-image` es un PNG **320×200** con el logo oficial (estrella + PPSSPP) sobre
   fondo azul, generado con `ffmpeg` a partir de
   `/userdata/roms/emulators/images/ppsspp-logo.png`.
-- Verificado en ES: en **Tools** aparece el logo a la derecha, la entrada resaltada y la
+- Verificado en ES: en **Emulators** aparece el logo a la derecha, la entrada resaltada y la
   descripción. ES puede necesitar recargar/ reiniciar para leer el `gamelist.xml` nuevo.
 
 ## Compilación (reproducible)
@@ -196,7 +196,7 @@ strings -a ppsspp_libretro.so | grep -x 'v2\.0'  ->  v2.0
 | Rendimiento Daxter | **OK** — 15.07 → **59.70 FPS** con GPU a 696 MHz |
 | Rendimiento Burnout Legends | **OK** — **59.75 FPS** |
 | Portadas | **OK** — 100/100 visibles en Ozone (`Named_Boxarts`) |
-| Icono en Tools | **OK** — logo PPSSPP visible en ES Tools (captura fb) |
+| Icono en Emulators | **OK** — logo PPSSPP visible en ES Emulators (captura fb) |
 | Audio | **OK** con `XDG_RUNTIME_DIR=/var/run` (ALSA → PipeWire). Sin esa variable: `Host is down` |
 | PPSSPP 1.19.3 y su config | **intactos** (md5 antes/después idénticos) |
 | RetroArch global | **intacto** (md5 idéntico) |
@@ -206,7 +206,7 @@ Evidencia en `screenshots/` y en
 
 ## Uso
 
-1. Menú principal → **Tools** → **PPSSPP 2.0**.
+1. Menú principal → **Emulators** → **PPSSPP 2.0**.
 2. Se abre RetroArch (Ozone) en **Playlists**. Bajar **3 veces** hasta `psp` y pulsar **A**.
 3. En la lista, el panel derecho muestra la portada del juego seleccionado. **A** para jugar.
 4. Salir con el hotkey de RetroArch + Start (el mapeo de KNULLI usa
@@ -241,8 +241,8 @@ la entrada, el icono y la entrada del `gamelist.xml`. También se puede hacer a 
 
 ```bash
 rm -rf /userdata/system/tools/ppsspp2
-rm -f "/userdata/roms/tools/PPSSPP 2.0.sh"
-rm -f "/userdata/roms/tools/images/PPSSPP 2.0"-*.png
+rm -f "/userdata/roms/emulators/PPSSPP 2.0.sh"
+rm -f "/userdata/roms/emulators/images/PPSSPP 2.0"-*.png
 ```
 
 No afecta a `/usr/bin/PPSSPP`, `/usr/share/ppsspp` ni a la config del emulador viejo.

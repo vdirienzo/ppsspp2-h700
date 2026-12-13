@@ -5,7 +5,8 @@
 set -euo pipefail
 
 BASE=/userdata/system/tools/ppsspp2
-TOOLS=/userdata/roms/tools
+EMULATORS=/userdata/roms/emulators
+LEGACY_TOOLS=/userdata/roms/tools
 STAGE=/tmp/ppsspp2-install
 NAME="PPSSPP 2.0"
 OLD_NAME="PPSSPP 2.0 (prueba)"
@@ -21,7 +22,7 @@ log "Preflight"
 [ -f "$STAGE/ppsspp_libretro.so" ] || die "missing staged core"
 [ -d "$STAGE/assets" ] || die "missing staged assets"
 [ -f "$STAGE/core-options.cfg" ] || die "missing core-options.cfg"
-[ -f "$STAGE/tools-entry.sh" ] || die "missing tools-entry.sh"
+[ -f "$STAGE/entry.sh" ] || die "missing entry.sh"
 [ -f "$RA_CUSTOM" ] || die "missing $RA_CUSTOM"
 AVAIL=$(df -k /userdata | awk 'NR==2 {print $4}')
 [ "${AVAIL:-0}" -ge 153600 ] || die "need ~150 MB free on /userdata (have ${AVAIL:-0} KB)"
@@ -94,31 +95,51 @@ python3 "$STAGE/playlist.py" "$BASE" /userdata/roms/psp
 log "Copying covers (EmulationStation images)"
 python3 "$STAGE/covers.py" "$BASE" /userdata/roms/psp/images || true
 
-log "Installing Tools icon"
-NAME="$NAME" TOOLS="$TOOLS" bash "$STAGE/make-icon.sh" || true
+log "Installing Emulators icon"
+NAME="$NAME" EMULATORS="$EMULATORS" bash "$STAGE/make-icon.sh" || true
 
-log "Installing Tools entry"
-# Remove the legacy entry/icon names from earlier builds.
-rm -f "$TOOLS/$OLD_NAME.sh"
-rm -f "$TOOLS/images/$OLD_NAME"-*.png
-cp -f "$STAGE/tools-entry.sh" "$TOOLS/$NAME.sh"
-chmod 755 "$TOOLS/$NAME.sh"
+log "Installing Emulators entry"
+# Remove the legacy entry/icon names from earlier builds, including the old
+# Tools location used before the entry moved to Emulators.
+rm -f "$EMULATORS/$OLD_NAME.sh" "$LEGACY_TOOLS/$OLD_NAME.sh" "$LEGACY_TOOLS/$NAME.sh"
+rm -f "$EMULATORS/images/$OLD_NAME"-*.png
+rm -f "$LEGACY_TOOLS/images/$OLD_NAME"-*.png "$LEGACY_TOOLS/images/$NAME"-*.png
+cp -f "$STAGE/entry.sh" "$EMULATORS/$NAME.sh"
+chmod 755 "$EMULATORS/$NAME.sh"
 
-log "Updating EmulationStation gamelist"
-if [ ! -f "$TOOLS/gamelist.xml" ]; then
-  cp -f "$STAGE/gamelist.xml" "$TOOLS/gamelist.xml"
-else
-  python3 - "$TOOLS/gamelist.xml" "$NAME" "$OLD_NAME" <<'PY'
+log "Updating EmulationStation gamelists"
+[ -f "$EMULATORS/gamelist.xml" ] || cp -f "$STAGE/gamelist.xml" "$EMULATORS/gamelist.xml"
+python3 - "$EMULATORS/gamelist.xml" "$LEGACY_TOOLS/gamelist.xml" "$NAME" "$OLD_NAME" <<'PY'
+import os
 import sys
 import xml.etree.ElementTree as ET
 
-path, name, old_name = sys.argv[1:4]
-tree = ET.parse(path)
-root = tree.getroot()
-for game in list(root.findall("game")):
-    if (game.findtext("path") or "") in (f"./{name}.sh", f"./{old_name}.sh"):
-        root.remove(game)
+emu_path, legacy_path, name, old_name = sys.argv[1:5]
+paths = {f"./{name}.sh", f"./{old_name}.sh"}
 
+def load(path):
+    if os.path.exists(path) and os.path.getsize(path) > 0:
+        return ET.parse(path)
+    return ET.ElementTree(ET.Element("gameList"))
+
+def strip(tree):
+    root = tree.getroot()
+    for game in list(root.findall("game")):
+        if (game.findtext("path") or "") in paths:
+            root.remove(game)
+    return root
+
+# Remove old/duplicated entries from the legacy Tools gamelist.
+legacy = load(legacy_path)
+strip(legacy)
+if legacy.getroot().findall("game"):
+    legacy.write(legacy_path, encoding="utf-8", xml_declaration=True)
+elif os.path.exists(legacy_path):
+    os.remove(legacy_path)
+
+# Add the entry to Emulators.
+emu = load(emu_path)
+root = strip(emu)
 game = ET.SubElement(root, "game")
 ET.SubElement(game, "path").text = f"./{name}.sh"
 ET.SubElement(game, "name").text = name
@@ -126,10 +147,9 @@ ET.SubElement(game, "desc").text = "PPSSPP 2.0 as a libretro core, in an isolate
 ET.SubElement(game, "image").text = f"./images/{name}-image.png"
 ET.SubElement(game, "thumbnail").text = f"./images/{name}-thumb.png"
 ET.SubElement(game, "marquee").text = f"./images/{name}-marquee.png"
-tree.write(path, encoding="utf-8", xml_declaration=True)
-print("gamelist:", path)
+emu.write(emu_path, encoding="utf-8", xml_declaration=True)
+print("gamelist:", emu_path)
 PY
-fi
 
 log "Verifying"
 EXPECTED=$(cat "$STAGE/CORE_MD5")
@@ -158,5 +178,5 @@ echo "  core:       $CORE ($(stat -c '%s' "$CORE") bytes, md5 $ACTUAL)"
 echo "  assets:     $ASSETS files"
 echo "  playlist:   $ITEMS items"
 echo "  covers:     $THUMBS files"
-echo "  tools:      $TOOLS/$NAME.sh"
+echo "  emulators:  $EMULATORS/$NAME.sh"
 echo "  old PPSSPP: unchanged"

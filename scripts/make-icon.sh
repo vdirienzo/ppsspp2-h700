@@ -1,10 +1,10 @@
 #!/bin/bash
-# Build the 320x200 Tools icon from the PPSSPP logo already on the console.
+# Build the 320x200 Emulators icon from the PPSSPP logo already on the console.
 set -euo pipefail
 
-TOOLS="${TOOLS:-/userdata/roms/tools}"
+EMULATORS="${EMULATORS:-/userdata/roms/emulators}"
 NAME="${NAME:-PPSSPP 2.0}"
-OUT="$TOOLS/images"
+OUT="$EMULATORS/images"
 SRC="/userdata/roms/emulators/images/ppsspp-logo.png"
 [ -f "$SRC" ] || SRC="/usr/share/ppsspp/PPSSPP/logo.png"
 [ -f "$SRC" ] || SRC="/usr/share/ppsspp/PPSSPP/icon_regular_72.png"

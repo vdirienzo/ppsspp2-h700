@@ -4,7 +4,7 @@
 
 A reproducible package to run **PPSSPP v2.0** as a **libretro core** inside RetroArch
 on Anbernic consoles with the **H700** SoC and **KNULLI / Batocera 42** (for example the
-RG40XX-H). Everything is installed in an isolated folder, a Tools entry with an icon is
+RG40XX-H). Everything is installed in an isolated folder, an Emulators entry with an icon is
 added, and the system's existing PPSSPP 1.x **is not modified**.
 
 Tested on an **RG40XX-H** with KNULLI (Batocera 42, kernel 4.9.170, glibc 2.40,
@@ -19,7 +19,7 @@ brightness boost so the text and covers are readable.
 | Performance | Daxter **59.70 FPS**, Burnout Legends **59.75 FPS** |
 | Covers | **100/100** games with artwork in Ozone |
 | Isolation | `/userdata/system/tools/ppsspp2/`; dedicated saves/states |
-| Entry | **Tools → PPSSPP 2.0**, with icon |
+| Entry | **Emulators → PPSSPP 2.0**, with icon |
 | Old PPSSPP | **untouched** (md5 checked before/after) |
 
 ---
@@ -100,7 +100,7 @@ export DEVICE=root@<CONSOLE_IP>
 ./scripts/install.sh    # copy and configure the console (~1 min)
 ```
 
-When it finishes: **Tools → PPSSPP 2.0 → Playlists → `psp` → A**.
+When it finishes: **Emulators → PPSSPP 2.0 → Playlists → `psp` → A**.
 
 If you already have a compiled core, you can skip `build.sh`:
 
@@ -164,7 +164,7 @@ OK
   assets:     182 files
   playlist:   100 items
   covers:     100 files
-  tools:      /userdata/roms/tools/PPSSPP 2.0.sh
+  emulators:  /userdata/roms/emulators/PPSSPP 2.0.sh
   old PPSSPP: unchanged
 ```
 
@@ -187,7 +187,7 @@ Expected:
 
 ### 5. Try it
 
-1. Main menu → **Tools** → **PPSSPP 2.0**.
+1. Main menu → **Emulators** → **PPSSPP 2.0**.
 2. Ozone opens on **Playlists**. Press **Down 3 times** to `psp`, then **A**.
 3. Pick a game: the cover appears on the right; press **A** to play.
 4. Exit with **hotkey + Start** (KNULLI mapping; see `/usr/share/evmapy/psp.ppsspp.keys`).
@@ -222,10 +222,13 @@ It creates and populates:
 
 It also creates:
 
-- `/userdata/roms/tools/PPSSPP 2.0.sh` — launcher with the GPU boost.
-- `/userdata/roms/tools/images/PPSSPP 2.0-{image,thumb,marquee}.png` — icon.
-- `/userdata/roms/tools/gamelist.xml` — associates the entry with the icon (idempotent
-  merge; removes the old `PPSSPP 2.0 (prueba)` entry if it exists).
+- `/userdata/roms/emulators/PPSSPP 2.0.sh` — launcher with the GPU boost.
+- `/userdata/roms/emulators/images/PPSSPP 2.0-{image,thumb,marquee}.png` — icon.
+- `/userdata/roms/emulators/gamelist.xml` — associates the entry with the icon (idempotent
+  merge; removes old `PPSSPP 2.0 (prueba)` entries).
+
+If an older version installed the entry under Tools, the installer removes that copy
+(script, icon and `gamelist.xml` entry) so only the Emulators entry remains.
 
 The `retroarch.cfg` is generated from the global `retroarchcustom.cfg`, changing only the
 system/saves/states/playlists/logs/thumbnails paths and the performance settings. The
@@ -240,7 +243,7 @@ if anything changes.
 
 ## Usage
 
-1. **Tools → PPSSPP 2.0**.
+1. **Emulators → PPSSPP 2.0**.
 2. **Playlists → `psp`** (Down 3 times, A).
 3. Pick a game; the cover is shown in Ozone's right panel.
 4. **A** to play; **hotkey + Start** to exit.
@@ -261,7 +264,7 @@ at full speed and performance changes completely:
 
 
 
-- The Tools launcher applies the boost (`696 MHz`) and restores it on exit
+- The Emulators launcher applies the boost (`696 MHz`) and restores it on exit
   (`trap` + `wait`). If the process is killed with SIGKILL, revert with
   `echo 0 > /sys/class/devfreq/gpu/min_freq`.
 - CPU: the kernel caps it at **1512 MHz** (`scaling_max_freq`); `performance` does not go
@@ -273,7 +276,7 @@ at full speed and performance changes completely:
 - `video_threaded=true`, `video_vsync=true`, `video_smooth=false`.
 
 The boost increases power draw and heat. It is applied only during the PPSSPP session. To
-remove it, edit `config/tools-entry.sh` and delete the
+remove it, edit `config/entry.sh` and delete the
 `echo 696000000 > "$GPU/min_freq"` line (and the `restore_gpu` call if desired).
 
 ---
@@ -321,7 +324,7 @@ composite (box art + console + logo), change the order of `SUFFIXES` in
 | Isolation | `grep config_save_on_exit .../retroarch.cfg` | `"false"` |
 | GPU boost | `cat /sys/class/devfreq/gpu/min_freq` during/after | 696000000 / 0 |
 | Old PPSSPP | `md5sum /usr/bin/PPSSPP` before/after | identical |
-| Icon | Tools in ES | PPSSPP logo visible |
+| Icon | Emulators in ES | PPSSPP logo visible |
 
 ---
 
@@ -352,11 +355,11 @@ The Makefile defines `VK_USE_PLATFORM_XLIB_KHR`; the wrappers in `scripts/build.
 **The x86-64 JIT got compiled**
 `TARGET_ARCH=arm64` is missing from the `make` command line. The script passes it.
 
-**The icon does not appear in Tools**
+**The icon does not appear in Emulators**
 Restart EmulationStation or the console; the new `gamelist.xml` is read when the system
-loads. Check that `tools/images/PPSSPP 2.0-image.png` exists.
+loads. Check that `emulators/images/PPSSPP 2.0-image.png` exists.
 
-**ES boots directly into Tools**
+**ES boots directly into a system**
 This project does not configure that. If you did it manually, remove `StartupSystem` from
 `/userdata/system/configs/emulationstation/es_settings.cfg` and restart ES.
 
@@ -372,7 +375,7 @@ This project does not configure that. If you did it manually, remove `StartupSys
 ├── Makefile                # build / install / uninstall
 ├── config/
 │   ├── core-options.cfg    # core performance profile
-│   ├── tools-entry.sh      # launcher with GPU boost + temporary config
+│   ├── entry.sh            # launcher with GPU boost + temporary config
 │   └── gamelist.xml        # ES icon association
 ├── scripts/
 │   ├── build.sh            # toolchain + source + core
@@ -381,7 +384,7 @@ This project does not configure that. If you did it manually, remove `StartupSys
 │   ├── uninstall.sh
 │   ├── playlist.py         # /userdata/roms/psp → psp.lpl
 │   ├── covers.py           # ES images → Named_Boxarts
-│   └── make-icon.sh        # 320×200 Tools icon
+│   └── make-icon.sh        # 320×200 Emulators icon
 ├── docs/
 │   └── TECHNICAL.md        # original build notes
 └── screenshots/
