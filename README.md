@@ -245,7 +245,6 @@ if anything changes.
 3. Pick a game; the cover is shown in Ozone's right panel.
 4. **A** to play; **hotkey + Start** to exit.
 
-![Covers in Ozone](screenshots/covers-2.0.png)
 
 ---
 
