@@ -92,13 +92,41 @@ máximo y el rendimiento cambia por completo:
 - La entrada de Emulators aplica el boost (`696 MHz`) al arrancar y lo **restaura** al salir
   (`trap` + `wait`). Si el proceso se mata con SIGKILL, puede quedarse a 696 hasta reiniciar;
   para revertir a mano: `echo 0 > /sys/class/devfreq/gpu/min_freq`.
-- CPU: el kernel limita a **1512 MHz** (`scaling_max_freq`); `performance` no sube más.
-  Se deja `schedutil`.
+- CPU: el kernel arranca con **1512 MHz** (`scaling_max_freq`) aunque el SoC expone 1704;
+  subirlo dispara los trips térmicos pasivos (60/70 °C), que capan el CPU a 1600 y **el GPU
+  a 600** vía `thermal-devfreq`. Eso es más lento en juegos GPU-bound; se deja 1512 con
+  `schedutil`.
 - Opciones del core ajustadas: resolución **1x (480x272)**, filtro anisotrópico **off**,
   `lower_resolution_for_effects=Safe`, JIT/fast memory/IO fast, y **auto-frameskip y
-  frameskip desactivados**. El auto-frameskip del core libretro hacía caer el OSD a ~15 FPS
-  y partía la imagen; desactivado se mantienen 60.
+  frameskip desactivados**. El auto-frameskip acerca el reloj a tiempo real (0.66–0.93× en
+  Ducati Challenge) pero el judder es severo; para juegos pesados conviene el 1.19.3
+  standalone.
 - `video_threaded=true`, `video_vsync=true`, `video_smooth=false`.
+
+## Cuándo usar el PPSSPP 1.19.3 standalone
+
+Algunos juegos PSP pesados corren más cerca de tiempo real en el **PPSSPP 1.19.3 standalone**
+del sistema `psp` (no en esta entrada de Emulators). Medido en Ducati Challenge con el perfil
+estable (CPU 1512, GPU 696):
+
+| Emulador | Reloj del juego |
+|---|---|
+| Core PPSSPP 2.0 | ~0.55× |
+| Core 2.0 + Auto Frameskip | 0.66–0.93×, judder severo |
+| **PPSSPP 1.19.3 standalone** | **0.85–0.92×, suave** |
+
+El standalone también necesita el boost de GPU. Activar el servicio persistente de KNULLI:
+
+```bash
+knulli-services enable gpu_boost   # lo agrega a system.services
+knulli-services start gpu_boost    # lo arranca ahora
+knulli-services status gpu_boost
+# revertir: knulli-services disable gpu_boost
+```
+
+Esta entrada 2.0 queda para los juegos donde gana su JIT (Daxter y Burnout Legends a ~60 FPS).
+Si hace falta más velocidad en el 1.19.3, probar su propio **Graphics → Frame skipping**
+(Auto o 1) en vez del Auto Frameskip del core 2.0.
 
 ## Portadas
 
@@ -193,6 +221,7 @@ strings -a ppsspp_libretro.so | grep -x 'v2\.0'  ->  v2.0
 | Menú de RetroArch | **OK** — captura de framebuffer con Ozone, playlist `psp` y `PPSSPP (v2.0)` |
 | Rendimiento Daxter | **OK** — 15.07 → **59.51 / 59.83 / 59.73 FPS** (15/20/25 s) con GPU a 696 MHz |
 | Rendimiento Burnout Legends | **OK** — **59.75 FPS** |
+| Ducati Challenge, 1.19.3 standalone | **OK** — **0.85–0.92×** de velocidad, suave, con GPU 696 |
 | Persistencia de config | **OK** — el lanzador carga `retroarch.cfg` de `/userdata`; el guardado escribe ahí (probado con auto-save en una copia; ya no se usa `/tmp`) |
 | Portadas | **OK** — 100/100 visibles en Ozone (`Named_Boxarts`) |
 | Icono en Emulators | **OK** — logo PPSSPP visible en ES Emulators (captura fb) |
@@ -219,8 +248,10 @@ Evidencia en `screenshots/` y en
 - Las portadas usan las imágenes `-image` de EmulationStation (capturas 480×272). Si se
   prefiere el compuesto `-mix` (portada + consola + logo), basta cambiar el origen al
   regenerar `thumbnails/psp/Named_Boxarts/`.
-- **Auto-frameskip y frameskip van desactivados**: en este core hacían caer la tasa
-  presentada a ~15 FPS y partían la imagen.
+- **Auto-frameskip y frameskip van desactivados**: acercan el reloj a tiempo real
+  (0.66–0.93× en Ducati) pero el judder es severo; para juegos pesados usar el 1.19.3.
+- **`ppsspp_skip_buffer_effects = enabled` hace segfault** en este core (exit 139); dejarlo
+  desactivado.
 - El audio necesita `XDG_RUNTIME_DIR=/var/run` (la entrada ya lo exporta; ES lo hereda).
 - Core **sin strip** (19 MB). Se puede reducir con
   `aarch64-linux-gnu-strip --strip-unneeded` (~12–14 MB).

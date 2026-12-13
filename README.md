@@ -272,17 +272,52 @@ Revalidated on 2026-12-13 with the launcher boost: Daxter title at **59.51 / 59.
 - The Emulators launcher applies the boost (`696 MHz`) and restores it on exit
   (`trap` + `wait`). If the process is killed with SIGKILL, revert with
   `echo 0 > /sys/class/devfreq/gpu/min_freq`.
-- CPU: the kernel caps it at **1512 MHz** (`scaling_max_freq`); `performance` does not go
-  higher, so `schedutil` is kept.
+- CPU: the kernel boots with **1512 MHz** (`scaling_max_freq`) although the SoC exposes
+  1704; raising it triggers the passive thermal trips (60/70 °C), which cap the CPU to 1600
+  and **the GPU to 600** via `thermal-devfreq`. That is slower in GPU-bound games; keep 1512
+  with `schedutil`.
 - Core options (`config/core-options.cfg`): **1x (480x272)** resolution, anisotropic
   filtering **off**, `lower_resolution_for_effects=Safe`, JIT, fast memory, fast IO.
-- **Auto-frameskip and frameskip are disabled**: in this libretro core they dropped the
-  presented rate to ~15 FPS and tore the image.
+- **Auto-frameskip and frameskip are disabled**: they bring the game clock closer to real
+  time (0.66–0.93× on Ducati Challenge) but the judder is severe. For heavy titles use the
+  stock 1.19.3 standalone instead (below).
 - `video_threaded=true`, `video_vsync=true`, `video_smooth=false`.
 
 The boost increases power draw and heat. It is applied only during the PPSSPP session. To
 remove it, edit `config/entry.sh` and delete the
 `echo 696000000 > "$GPU/min_freq"` line (and the `restore_gpu` call if desired).
+
+### When the stock PPSSPP 1.19.3 standalone is better
+
+Some heavy PSP titles run closer to real time on the **stock PPSSPP 1.19.3 standalone**
+(the `psp` system, not this Emulators entry). Measured on Ducati Challenge with the stable
+profile (CPU 1512, GPU 696):
+
+| Emulator | Game clock |
+|---|---|
+| PPSSPP 2.0 core | ~0.55× |
+| PPSSPP 2.0 core + Auto Frameskip | 0.66–0.93×, heavy judder |
+| **PPSSPP 1.19.3 standalone** | **0.85–0.92×, smooth** |
+
+The standalone needs the GPU boost too. Enable KNULLI's persistent `gpu_boost` service:
+
+```bash
+knulli-services enable gpu_boost   # adds it to system.services
+knulli-services start gpu_boost    # starts it now
+knulli-services status gpu_boost
+# revert: knulli-services disable gpu_boost
+```
+
+Keep this 2.0 entry for titles where its JIT wins (Daxter and Burnout Legends at ~60 FPS).
+If you need more speed on the 1.19.3 standalone, try its own **Graphics → Frame skipping**
+(Auto or 1) instead of the 2.0 core's Auto Frameskip.
+
+### CPU and thermal limits
+
+The SoC exposes 1704 MHz, but raising `scaling_max_freq` triggers the passive thermal trips
+(60/70 °C): the kernel caps the CPU to 1600 and **the GPU to 600** via `thermal-devfreq`,
+which is slower in GPU-bound games. The stable profile is **stock 1512 MHz CPU + 696 MHz
+GPU**.
 
 ---
 
@@ -355,6 +390,10 @@ Older versions ran RetroArch with a temporary copy of `retroarch.cfg` in `/tmp`,
 loads the canonical config, and **Configuration → Save Current Configuration** writes to
 `/userdata/system/tools/ppsspp2/retroarch.cfg`. Core options are saved automatically to
 `config/core-options.cfg`.
+
+**A game segfaults when it starts**
+`ppsspp_skip_buffer_effects = enabled` crashes this core on the RG40XX-H (exit 139).
+Leave it disabled.
 
 **The core does not load**
 On the console, `ldconfig -p | grep libmali` must show `/usr/lib64/libmali.so.0`. The core
