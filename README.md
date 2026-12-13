@@ -260,9 +260,7 @@ at full speed and performance changes completely:
 | Daxter, title screen | 15.07 FPS | **59.70 FPS** |
 | Burnout Legends, title | — | **59.75 FPS** |
 
-![Daxter at 59.70 FPS](screenshots/fps-daxter-2.0.png)
 
-![Burnout Legends at 59.75 FPS](screenshots/fps-burnout-2.0.png)
 
 - The Tools launcher applies the boost (`696 MHz`) and restores it on exit
   (`trap` + `wait`). If the process is killed with SIGKILL, revert with
